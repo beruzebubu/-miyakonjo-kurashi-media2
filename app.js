@@ -14,12 +14,55 @@ function filteredJobs(){const key=state.keyword.toLowerCase();return jobs.filter
 function renderLinks(links=[]){return links.map(l=>`<a class="shop-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}
 function visual(j){const style=j.photo?` style="--job-photo:url('${j.photo}');--job-photo-position:${j.photoPosition||'center'}"`:'';return `<div class="job-visual ${j.tone}${j.photo?' has-photo':''}"${style}><small>${j.status}</small><strong>${j.company}</strong></div>`}
 function renderJobs(){const list=filteredJobs();if($('#resultCount'))$('#resultCount').textContent=list.length;if($('#jobList'))$('#jobList').innerHTML=list.map(j=>`<article class="job-card store-card" data-job-id="${j.id}">${visual(j)}<div class="job-body"><p class="job-meta">${j.area}｜${j.type}</p><h3>${j.title}</h3><p class="job-address">📍 ${j.address}</p><p class="job-description">${j.description}</p><strong class="job-salary">${j.salary}</strong><div class="job-conditions"><span>勤務時間　${j.hours}</span><span>休日　${j.holidays}</span></div><div class="shop-links">${renderLinks(j.links)}</div><a class="job-link apply-link" href="${j.contact}">応募・問い合わせ →</a></div></article>`).join('');const empty=$('#emptyJobs');if(empty){empty.hidden=list.length>0;if(!list.length)empty.innerHTML=`<h3>${state.category?state.category+'の求人は現在掲載準備中です':'条件に合う求人がまだありません'}</h3><p>条件を変えるか、希望条件を登録してください。</p><a href="#wish">希望条件を登録する</a>`}}
-function apply(){if($('#keywordFilter'))state.keyword=$('#keywordFilter').value.trim();if($('#areaFilter'))state.area=$('#areaFilter').value;if($('#typeFilter'))state.type=$('#typeFilter').value;if($('#categoryFilter'))state.category=$('#categoryFilter').value;renderJobs()}
-['#keywordFilter','#areaFilter','#typeFilter','#categoryFilter'].forEach(s=>$(s)?.addEventListener(s==='#keywordFilter'?'input':'change',apply));
-$('#resetFilters')?.addEventListener('click',()=>{['#keywordFilter','#areaFilter','#typeFilter','#categoryFilter'].forEach(s=>{if($(s))$(s).value=''});Object.assign(state,{keyword:'',area:'',type:'',category:''});renderJobs()});
-$('#heroSearch')?.addEventListener('submit',e=>{e.preventDefault();if($('#keywordFilter'))$('#keywordFilter').value=$('#heroKeyword')?.value||'';if($('#areaFilter'))$('#areaFilter').value=$('#heroArea')?.value||'';apply();$('#jobs')?.scrollIntoView({behavior:'smooth',block:'start'})});
+const jobFilters = {area: $('#areaFilter'), type: $('#typeFilter'), category: $('#categoryFilter')};
+const heroKeyword = $('#heroKeyword');
+const heroArea = $('#heroArea');
+
+function applyJobFilters() {
+  for (const [key, field] of Object.entries(jobFilters)) {
+    if (field) state[key] = field.value;
+  }
+  renderJobs();
+}
+
+Object.values(jobFilters).forEach(field => field?.addEventListener('change', applyJobFilters));
+$('#resetFilters')?.addEventListener('click', () => {
+  for (const field of [heroKeyword, heroArea, ...Object.values(jobFilters)]) {
+    if (field) field.value = '';
+  }
+  state.keyword = '';
+  applyJobFilters();
+});
+$('#heroSearch')?.addEventListener('submit', event => {
+  event.preventDefault();
+  state.keyword = heroKeyword?.value.trim() || '';
+  if (jobFilters.area) jobFilters.area.value = heroArea?.value || '';
+  applyJobFilters();
+  $('#jobs')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
 $$('.category-card').forEach(card=>card.addEventListener('click',()=>{state.category=card.dataset.category||'';if($('#categoryFilter'))$('#categoryFilter').value=state.category;renderJobs();$('#jobs')?.scrollIntoView({behavior:'smooth',block:'start'})}));
 renderJobs();
+
+const wishForm = $('#wishForm');
+wishForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(wishForm);
+  const fields = [
+    ['希望職種', data.get('job')],
+    ['希望エリア', data.getAll('area').join('、')],
+    ['希望する雇用形態', data.get('type')],
+    ['希望給与', data.get('salary')],
+    ['働き始めたい時期', data.get('start')],
+    ['希望勤務時間', data.get('hours')],
+    ['希望休日', data.get('holidays')],
+    ['譲れない条件・相談したいこと', data.get('priority')],
+    ['お名前', data.get('name')],
+    ['連絡先', data.get('contact')]
+  ];
+  const body = fields.map(([label, value]) => `${label}：${String(value ?? '').trim() || '未入力'}`).join('\r\n');
+  const subject = 'みやこんじょ求人・希望条件のご相談';
+  window.location.href = `${wishForm.action}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
 (()=>{const style=document.createElement('style');style.textContent=`
 .intro{display:none!important}.category-section{padding:10px 6px 6px!important}.category-section .section-title{margin-bottom:6px!important}.category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-items:start!important;gap:5px!important}.category-card,.category-card.large{grid-column:auto!important;grid-row:auto!important;height:160px!important;min-height:160px!important;margin:0!important;padding:12px!important;border-radius:12px!important;background-size:cover!important;background-repeat:no-repeat!important;box-shadow:0 5px 16px rgba(21,45,34,.09)!important}.category-card.outing{grid-column:1/-1!important;height:132px!important;min-height:132px!important}.category-card p{display:none!important}.category-card h3{font-size:16px!important;line-height:1.28!important}.category-card.beauty{background-image:url('assets/category-beauty.svg')!important}.category-card.work{background-image:url('assets/category-construction.svg')!important}.category-card.food{background-image:url('assets/category-service.svg')!important}.category-card.service{background-image:url('assets/category-care.svg')!important}.category-card.outing{background-image:url('assets/category-office.svg')!important}.jobs-section{padding-top:28px!important}.store-card{overflow:hidden;border-radius:18px!important;border:1px solid #e3e8e4!important;box-shadow:0 12px 34px rgba(18,42,31,.09)!important}.job-visual{min-height:190px!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:flex-start!important;padding:20px!important;position:relative!important;overflow:hidden!important}.job-visual.has-photo{background-image:var(--job-photo)!important;background-size:cover!important;background-position:var(--job-photo-position,center)!important;background-repeat:no-repeat!important;background-blend-mode:normal!important;filter:none!important}.job-visual.has-photo::before,.job-visual.has-photo::after{display:none!important}.job-visual.has-photo small,.job-visual.has-photo strong{position:relative;z-index:1;color:#fff!important;text-shadow:0 2px 8px rgba(0,0,0,.75)}.job-visual.has-photo small{padding:4px 7px!important;border-radius:6px!important;background:rgba(0,0,0,.28)!important}.job-visual.has-photo strong{margin-top:5px!important;padding:4px 8px 6px!important;border-radius:7px!important;background:rgba(0,0,0,.18)!important}.job-card[data-job-id='toto-staff'] .job-visual.has-photo{aspect-ratio:357/220!important;min-height:0!important;height:auto!important;background-size:100% auto!important;background-position:right center!important}.job-visual strong{font-size:23px!important;line-height:1.25!important}.job-body{padding:16px!important}.job-meta{margin:0 0 7px!important;font-size:11px!important;font-weight:700!important;color:#6a776f!important}.job-body h3{font-size:21px!important;line-height:1.4!important;margin:0 0 9px!important}.job-address{font-size:13px!important;color:#5d6c64!important;margin:0 0 10px!important}.job-description{font-size:13px!important;line-height:1.65!important;color:#4f5c55!important;margin:0 0 12px!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}.job-salary{display:block!important;font-size:18px!important;color:#173426!important;margin:11px 0 10px!important}.job-conditions{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}.job-conditions span{padding:9px 10px!important;background:#f4f7f5!important;border-radius:10px!important;font-size:12px!important}.shop-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:14px 0 10px!important}.shop-link{display:flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;padding:9px 8px!important;border:1px solid #b8c8bf!important;border-radius:10px!important;background:#f7fbf8!important;color:#214f3a!important;font-size:11px!important;font-weight:700!important;text-align:center!important}.shop-links .shop-link:last-child:nth-child(odd){grid-column:1/-1!important}.apply-link{display:flex!important;justify-content:center!important;align-items:center!important;min-height:46px!important;margin-top:10px!important;padding:12px 14px!important;border:0!important;border-radius:11px!important;background:#173426!important;color:#fff!important;font-size:14px!important;font-weight:800!important;text-decoration:none!important}@media(min-width:701px){.category-section{padding:30px 4vw 22px!important}.category-grid{gap:7px!important}.category-card,.category-card.large{height:210px!important;min-height:210px!important}.category-card.outing{height:176px!important;min-height:176px!important}.job-conditions{grid-template-columns:1fr 1fr!important}.job-body{padding:20px!important}.job-visual{min-height:220px!important}.job-card[data-job-id='toto-staff'] .job-visual.has-photo{min-height:0!important}}
 /* desktop-category-framing-20260923 */
