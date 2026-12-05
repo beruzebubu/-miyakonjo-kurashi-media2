@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js?v=20260923-1" defer></script>
+  <script src="app.js?v=20261205-1" defer></script>
   <style>
     .site-edition{position:absolute;z-index:25;top:98px;right:4vw;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(15,38,29,.78);color:#fff;backdrop-filter:blur(10px);font-size:11px;line-height:1.25}
     .site-edition div{display:grid}.site-edition strong{font-size:12px;letter-spacing:.08em}.site-edition small{opacity:.72}.site-edition a{padding-left:12px;border-left:1px solid rgba(255,255,255,.3);font-weight:800}
@@ -109,7 +109,7 @@
         <p>希望する働き方を先に教えてください。条件に近い企業や、まだ表に出ていない求人が見つかった時にご案内します。</p>
         <div class="wish-points"><span>登録無料</span><span>応募ではありません</span><span>相談だけでもOK</span></div>
       </div>
-      <form class="wish-form" id="wishForm">
+      <form class="wish-form" id="wishForm" action="mailto:weeds_skillup_0128@yahoo.co.jp" method="post" enctype="text/plain">
         <div class="form-row">
           <label><span>希望職種</span><input name="job" required placeholder="例：美容師、事務、介護、運送"></label>
           <fieldset><legend>希望エリア</legend><div class="choice-group"><label><input type="checkbox" name="area" value="都城市"><span>都城市</span></label><label><input type="checkbox" name="area" value="三股町"><span>三股町</span></label><label><input type="checkbox" name="area" value="曽於市"><span>曽於市</span></label></div></fieldset>
@@ -128,7 +128,7 @@
           <label><span>お名前</span><input name="name" required autocomplete="name" placeholder="例：山田 花子"></label>
           <label><span>連絡先</span><input name="contact" required placeholder="LINE名・電話・メールのいずれか"></label>
         </div>
-        <div class="form-submit"><p>送信するとメール画面が開きます。内容を確認して、そのまま送信してください。</p><button class="button button-primary" type="submit">希望条件を送る <span>↗</span></button></div>
+        <div class="form-submit"><p>メールアプリで内容を確認し、ご自身で送信してください。</p><button class="button button-primary" type="submit">メールアプリを開く <span>↗</span></button></div>
       </form>
     </section>
 
